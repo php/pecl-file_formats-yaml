@@ -873,7 +873,7 @@ cleanup:
 int
 php_yaml_write_to_buffer(void *data, unsigned char *buffer, size_t size)
 {
-	smart_string_appendl((smart_string *) data, (char *) buffer, size);
+	smart_str_appendl((smart_str *) data, (char *) buffer, size);
 	return 1;
 }
 /* }}} */

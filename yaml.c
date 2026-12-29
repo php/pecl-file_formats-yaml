@@ -552,7 +552,7 @@ PHP_FUNCTION(yaml_emit)
 	HashTable *callbacks = { 0 };
 
 	yaml_emitter_t emitter = { 0 };
-	smart_string str = { 0 };
+	smart_str str = { 0 };
 
 	if (FAILURE == zend_parse_parameters(ZEND_NUM_ARGS(), "z/|lla/",
 				&data, &encoding, &linebreak, &zcallbacks)) {
@@ -579,14 +579,19 @@ PHP_FUNCTION(yaml_emit)
 	if (SUCCESS == php_yaml_write_impl(
 				&emitter, data, (yaml_encoding_t) encoding,
 				callbacks)) {
-		RETVAL_STRINGL(str.c, str.len);
+		if (str.s) {
+			smart_str_0(&str);
+			RETVAL_STR(zend_string_realloc(str.s, ZSTR_LEN(str.s), 0));
+		} else {
+			RETVAL_EMPTY_STRING();
+		}
 
 	} else {
+		smart_str_free(&str);
 		RETVAL_FALSE;
 	}
 
 	yaml_emitter_delete(&emitter);
-	smart_string_free(&str);
 }
 /* }}} yaml_emit */
 
