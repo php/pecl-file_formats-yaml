@@ -354,22 +354,20 @@ static int y_write_long(
 	yaml_event_t event;
 	int omit_tag = 0;
 	int status;
-	char *res = { 0 };
-	size_t res_size;
+	char buf[MAX_LENGTH_OF_LONG + 1];
+	char *end = buf + sizeof(buf) - 1;
+	char *res;
 
 	if (NULL == tag) {
 		tag = (yaml_char_t *) YAML_INT_TAG;
 		omit_tag = 1;
 	}
 
-	res_size = snprintf(res, 0, ZEND_LONG_FMT, Z_LVAL_P(data));
-	res = (char*) emalloc(res_size + 1);
-	snprintf(res, res_size + 1, ZEND_LONG_FMT, Z_LVAL_P(data));
+	res = zend_print_long_to_buf(end, Z_LVAL_P(data));
 
 	status = yaml_scalar_event_initialize(&event, NULL, tag,
-			(yaml_char_t *) res, strlen(res),
+			(yaml_char_t *) res, end - res,
 			omit_tag, omit_tag, YAML_PLAIN_SCALAR_STYLE);
-	efree(res);
 	if (!status) {
 		y_event_init_failed(&event);
 		return FAILURE;
