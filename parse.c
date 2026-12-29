@@ -375,6 +375,18 @@ void handle_document(parser_state_t *state, zval *retval)
 /* }}} */
 
 
+static void compact_empty_collection(zval *value)
+{
+#ifdef ZVAL_EMPTY_ARRAY
+	/* Anchored collections are references and must keep their identity. */
+	if (Z_TYPE_P(value) == IS_ARRAY && zend_hash_num_elements(Z_ARRVAL_P(value)) == 0) {
+		zval_ptr_dtor(value);
+		ZVAL_EMPTY_ARRAY(value);
+	}
+#endif
+}
+
+
 /* {{{ handle_mapping()
  * Handle a mapping event
  */
@@ -486,6 +498,7 @@ void handle_mapping(parser_state_t *state, zval *retval)
 		ZVAL_UNDEF(retval);
 	}
 
+	compact_empty_collection(retval);
 	if (Z_TYPE_P(retval) != IS_UNDEF && NULL != state->callbacks) {
 		/* apply callbacks to the collected node */
 		if (Y_FILTER_FAILURE == apply_filter(
@@ -532,6 +545,7 @@ void handle_sequence (parser_state_t *state, zval *retval) {
 		//retval = NULL;
 	}
 
+	compact_empty_collection(retval);
 	if (NULL != retval && NULL != state->callbacks) {
 		/* apply callbacks to the collected node */
 		if (Y_FILTER_FAILURE == apply_filter(
